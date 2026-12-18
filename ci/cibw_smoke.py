@@ -8,6 +8,9 @@ from sqlcipher3 import dbapi2 as db
 assert sys.version_info[:2] == (3, 13), sys.version
 assert struct.calcsize("P") == 8, "expected 64-bit Python"
 con = db.connect(":memory:")
+# SQLCipher initialises its provider lazily; without a keyed operation the
+# cipher_provider_version pragma returns no row (same behaviour as 4.20.0).
+con.execute("PRAGMA key = 'synthetic-cibw-smoke-key-only'")
 cipher = con.execute("PRAGMA cipher_version").fetchone()[0]
 provider = con.execute("PRAGMA cipher_provider_version").fetchone()[0]
 sqlite = con.execute("SELECT sqlite_version()").fetchone()[0]
